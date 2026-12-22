@@ -6,10 +6,19 @@ unsigned char *loadImage (
     int *width,
     int *height,
     int *channels
-)
+);
 
+void freeMemory(unsigned char *img);
 
-
-
+int getPixelRGB(
+    unsigned char *img,
+    int width,
+    int height,
+    int x,
+    int y,
+    unsigned char *red,
+    unsigned char *blue,
+    unsigned char *green
+);
 
 #endif
