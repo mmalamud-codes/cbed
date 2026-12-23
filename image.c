@@ -68,7 +68,7 @@ unsigned char *processImage(
     int *groups = malloc(total_pixels * sizeof(int));
 
     for (int i = 0; i < total_pixels; i++) {
-        groups[i] = -1;
+        groups[i] = -1; // marks each pixel in the image unassigned
     }
 
     unsigned char *rep_r = malloc(total_pixels * sizeof(unsigned char));
@@ -77,6 +77,7 @@ unsigned char *processImage(
     int *pixel_group = calloc(total_pixels, sizeof(int));
     int num_groups = 0;
 
+    // first two loops find pixels using coordinated (x and y)
     for (int y = 0; y < h; y++) {
 
         for (int x = 0; x < w; x++) {
@@ -111,6 +112,7 @@ unsigned char *processImage(
 
             }
 
+            // makes new group if not within given threshold
             if (no_group == -1) {
                 no_group = num_groups;
                 rep_r[no_group] = red1;
@@ -121,6 +123,10 @@ unsigned char *processImage(
             }
             
             groups[pixel_index] = no_group;
+
+            for (int g = 0; g < num_groups; g++) {
+                // find averages of each color to update
+            }
 
         }
 
