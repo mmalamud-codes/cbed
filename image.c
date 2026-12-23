@@ -40,8 +40,8 @@ int getPixelRGB(
     int x,
     int y,
     unsigned char *red,
-    unsigned char *blue,
-    unsigned char *green
+    unsigned char *green,
+    unsigned char *blue
 ) {
 
     int i = (y * width + x) * 3;
@@ -80,27 +80,52 @@ unsigned char *processImage(
     for (int y = 0; y < h; y++) {
 
         for (int x = 0; x < w; x++) {
+            int pixel_index = y * w + x;
 
             unsigned char red1, green1, blue1;
             getPixelRGB(img, w, h, x, y, &red1, &green1, &blue1);
 
-            int dr, dg, db;
-            dr = (int)red1 - (int)red2;
-            dg = (int)green1 - (int)green2;
-            db = (int)blue1 - (int)blue2;
+            int no_group = -1;
+            double thresholds[] = {25.0, 50.0, 85.0, 120.0};
+            int num_thresholds = 4;
 
+            for (int t = 0; t < num_thresholds; t++) {
+                for (int g = 0; g < num_groups; g++) {
 
-            double distance = sqrt(
-                pow(dr, 2) + 
-                pow(dg, 2) + 
-                pow(db, 2)
-            );
+                    int dr = (int)red1 - (int)rep_r[g];;
+                    int dg = (int)green1 - (int)rep_g[g];;
+                    int db = (int)blue1 - (int)rep_b[g];
 
-            int pixel_index = y * w + x;
-            groups[pixel_index] = groupID;
+                    double dist = sqrt((dr * dr) + (dg * dg) + (db * db));
+
+                    if (dist <= thresholds[t]) {
+                        no_group = g;
+                        break;
+                    }
+
+                }
+
+                if (no_group != -1) {
+                    break;
+                }
+
+            }
+
+            if (no_group == -1) {
+                no_group = num_groups;
+                rep_r[no_group] = red1;
+                rep_g[no_group] = green1;
+                rep_b[no_group] = blue1;
+                num_groups++;
+
+            }
             
+            groups[pixel_index] = no_group;
+
         }
 
     }
+
+    return newImg;
 
 }
