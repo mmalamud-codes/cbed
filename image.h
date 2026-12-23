@@ -21,4 +21,11 @@ int getPixelRGB(
     unsigned char *green
 );
 
+unsigned char *processImage(
+    unsigned char *img,
+    unsigned char *newImg,
+    int *width,
+    int *height
+)
+
 #endif

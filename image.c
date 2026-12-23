@@ -6,6 +6,9 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb/stb_image.h"
 
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb/stb_image_write.h"
+
 // load the image
 unsigned char *loadImage (
     const char *filename,
@@ -13,20 +16,23 @@ unsigned char *loadImage (
     int *height,
     int *channels
 ) {
-    unsigned char *img = stbi_load("image.png", &width, &height, &channels, 3);
-
-    if (img == NULL) {
-        printf("Error while loading image\n");
-        return 1;
-    }
+    unsigned char *img = stbi_load(
+        filename, 
+        width, 
+        height, 
+        channels, 
+        3
+    );
 
     return img;
 }
 
 // free memory to prevent memory leak
-void freeMemory(unsigned char *img) {}
+void freeMemory(unsigned char *img) {
+    stb_image_free(img);
+}
 
-// get RGBs and compare them
+// get RGB values
 int getPixelRGB(
     unsigned char *img,
     int width,
@@ -38,54 +44,63 @@ int getPixelRGB(
     unsigned char *green
 ) {
 
-    // comparison thersholds
-    double threshold1 = 10.0;
-    double threshold2 = 30.0;
-    double threshold3 = 60.0;
+    int i = (y * width + x) * 3;
 
-    for (int y = 0; y < height; y++) {
+    *red = img[i];
+    *green = img[i + 1];
+    *blue = img[i + 2];
 
-        for (int x = 0; x < width; x++) {
+    return 0;
+}
 
-            int i = (y * width + x) * 3;
+// process and compare RGB values
+unsigned char *processImage(
+    unsigned char *img,
+    unsigned char *newImg,
+    int *width,
+    int *height
+) {
 
-            unsigned char red1 = img[i];
-            unsigned char green1 = img[i + 1];
-            unsigned char blue1 = img[1 + 2];
+    int w = *width;
+    int h = *height;
+    int total_pixels = w * h;
 
-            unsigned char red2 = img[i + 3];
-            unsigned char green2 = img[i + 4];
-            unsigned char blue2 = img[i + 5];
+    int *groups = malloc(total_pixels * sizeof(int));
 
-            // find how similar one pixel is to another
-            double distance = 
-                sqrt(pow(red1 - red2, 2) + 
-                pow(green1 - green2, 2) + 
-                pow(blue1 - blue2, 2)
+    for (int i = 0; i < total_pixels; i++) {
+        groups[i] = -1;
+    }
+
+    unsigned char *rep_r = malloc(total_pixels * sizeof(unsigned char));
+    unsigned char *rep_g = malloc(total_pixels * sizeof(unsigned char));
+    unsigned char *rep_b = malloc(total_pixels * sizeof(unsigned char));
+    int *pixel_group = calloc(total_pixels, sizeof(int));
+    int num_groups = 0;
+
+    for (int y = 0; y < h; y++) {
+
+        for (int x = 0; x < w; x++) {
+
+            unsigned char red1, green1, blue1;
+            getPixelRGB(img, w, h, x, y, &red1, &green1, &blue1);
+
+            int dr, dg, db;
+            dr = (int)red1 - (int)red2;
+            dg = (int)green1 - (int)green2;
+            db = (int)blue1 - (int)blue2;
+
+
+            double distance = sqrt(
+                pow(dr, 2) + 
+                pow(dg, 2) + 
+                pow(db, 2)
             );
 
-            double avgRed, avgGreen, avgBlue;
-
+            int pixel_index = y * w + x;
+            groups[pixel_index] = groupID;
             
-
-            /*if (distance <= threshold1) {
-                
-                // find average
-                avgRed = (red1 + red2)/2;
-                avgGreen = (green1 + green2)/2;
-                avgBlue = (blue1 + blue2)/2;
-
-                // update RBG values after finding average for each
-                img[i] = avgRed;
-                img[i + 3] = avgRed;
-
-                img[i + 1] = avgGreen;
-                img[i + 4] = avgGreen;
-
-                img[i + 2] = avgBlue;
-                img[i + 5] = avgBlue;
-            } */
         }
+
     }
 
 }
