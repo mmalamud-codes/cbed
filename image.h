@@ -23,7 +23,6 @@ int getPixelRGB(
 
 unsigned char *processImage(
     unsigned char *img,
-    unsigned char *newImg,
     int *width,
     int *height
 )

@@ -56,7 +56,6 @@ int getPixelRGB(
 // process and compare RGB values
 unsigned char *processImage(
     unsigned char *img,
-    unsigned char *newImg,
     int *width,
     int *height
 ) {
@@ -67,17 +66,25 @@ unsigned char *processImage(
 
     int *groups = malloc(total_pixels * sizeof(int));
 
+    // set every pixel to -1 to signify that they aren't assigned to any color group yet
     for (int i = 0; i < total_pixels; i++) {
         groups[i] = -1; // marks each pixel in the image unassigned
     }
 
+    // allocate memory
     unsigned char *rep_r = malloc(total_pixels * sizeof(unsigned char));
     unsigned char *rep_g = malloc(total_pixels * sizeof(unsigned char));
     unsigned char *rep_b = malloc(total_pixels * sizeof(unsigned char));
+    
     int *pixel_group = calloc(total_pixels, sizeof(int));
+    unsigned long *sum_r = calloc(total_pixels, sizeof(unsigned long));
+    unsigned long *sum_g = calloc(total_pixels, sizeof(unsigned long));
+    unsigned long *sum_b = calloc(total_pixels, sizeof(unsigned long));
+
+    int *pixel_count = calloc(total_pixels, sizeof(int));
     int num_groups = 0;
 
-    // first two loops find pixels using coordinated (x and y)
+    // assign each pixel to a color group and find color averages
     for (int y = 0; y < h; y++) {
 
         for (int x = 0; x < w; x++) {
@@ -93,8 +100,8 @@ unsigned char *processImage(
             for (int t = 0; t < num_thresholds; t++) {
                 for (int g = 0; g < num_groups; g++) {
 
-                    int dr = (int)red1 - (int)rep_r[g];;
-                    int dg = (int)green1 - (int)rep_g[g];;
+                    int dr = (int)red1 - (int)rep_r[g];
+                    int dg = (int)green1 - (int)rep_g[g];
                     int db = (int)blue1 - (int)rep_b[g];
 
                     double dist = sqrt((dr * dr) + (dg * dg) + (db * db));
@@ -124,13 +131,48 @@ unsigned char *processImage(
             
             groups[pixel_index] = no_group;
 
-            for (int g = 0; g < num_groups; g++) {
-                // find averages of each color to update
-            }
+            // add sums to each value
+            sum_r[no_group] += red1;
+            sum_g[no_group] += green1;
+            sum_b[no_group] += blue1;
+            // count for how many pixels
+            pixel_count[no_group]++;
+
+            // find averages of each color to update
+            rep_r[no_group] = (unsigned char)(sum_r[no_group] / pixel_count[no_group]);
+            rep_g[no_group] = (unsigned char)(sum_g[no_group] / pixel_count[no_group]);
+            rep_b[no_group] = (unsigned char)(sum_b[no_group] / pixel_count[no_group]);
 
         }
 
     }
+
+    // map each pixel and their new RGB values to newImg
+    unsigned char *newImg = malloc(total_pixels * 3 * sizeof(unsigned char));
+
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            int g = groups[pixel_index];
+            
+            if (g >= 0) {
+                int rgb_index = pixel_index * 3;
+                newImg[rgb_index] = rep_r[g];
+                newImg[rgb_index + 1] = rep_g[g];
+                newImg[rgb_index + 2] = rep_b[g];
+            }
+        }
+    }
+
+    // free all temporary memory
+    free(groups);
+    free(rep_r);
+    free(rep_g);
+    free(rep_b);
+    free(sum_r);
+    free(sum_g);
+    free(sum_b);
+    free(pixel_count);
+
 
     return newImg;
 
