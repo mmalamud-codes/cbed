@@ -29,7 +29,7 @@ unsigned char *loadImage (
 
 // free memory to prevent memory leak
 void freeMemory(unsigned char *img) {
-    stb_image_free(img);
+    stbi_image_free(img);
 }
 
 // get RGB values
@@ -152,6 +152,7 @@ unsigned char *processImage(
 
     for (int y = 0; y < h; y++) {
         for (int x = 0; x < w; x++) {
+            int pixel_index = y * w + x;
             int g = groups[pixel_index];
             
             if (g >= 0) {

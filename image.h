@@ -25,6 +25,6 @@ unsigned char *processImage(
     unsigned char *img,
     int *width,
     int *height
-)
+);
 
 #endif
