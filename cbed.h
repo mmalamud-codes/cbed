@@ -1,5 +1,5 @@
-#ifndef IMAGE_H
-#define IMAGE_H
+#ifndef CBED_H
+#define CBED_H
 
 unsigned char *loadImage (
     const char *filename,

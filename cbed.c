@@ -53,11 +53,19 @@ int getPixelRGB(
     return 0;
 }
 
+// struct to group errors
+typedef struct {
+    short *err_r;
+    short *err_b;
+    short *err_g;
+} ResidualError;
+
 // process and compare RGB values
 unsigned char *processImage(
     unsigned char *img,
     int *width,
-    int *height
+    int *height,
+    ResidualError *out_err
 ) {
 
     int w = *width;
@@ -147,6 +155,27 @@ unsigned char *processImage(
 
     }
 
+    // find the residual error for the final averages
+    short *err_r = malloc(total_pixels * sizeof(short));
+    short *err_g = malloc(total_pixels * sizeof(short));
+    short *err_b = malloc(total_pixels * sizeof(short));
+
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            int pixel_index = y * w + x;
+            int g = groups[pixel_index];
+
+            unsigned char red1, green1, blue1;
+            getPixelRGB(img, w, h, x, y, &red1, &green1, &blue1);
+
+            err_r[pixel_index] = (short)red1 - (short)rep_r[g];
+            err_g[pixel_index] = (short)green1 - (short)rep_g[g];
+            err_b[pixel_index] = (short)blue1 - (short)rep_b[g];
+
+            
+        }
+    }
+
     // map each pixel and their new RGB values to newImg
     unsigned char *newImg = malloc(total_pixels * 3 * sizeof(unsigned char));
 
@@ -174,7 +203,39 @@ unsigned char *processImage(
     free(sum_b);
     free(pixel_count);
 
+    out_err -> err_r = err_r;
+    out_err -> err_g = err_g;
+    out_err -> err_b = err_b;
 
     return newImg;
+
+}
+
+unsigned char decompressImage(
+    unsigned char *newImg,
+    int *width,
+    int *height,
+    ResidualError *out_err
+) {
+    int w = *width;
+    int h = *height;
+    int total_pixels = w * h;
+
+    unsigned char *recovered = malloc(total_pixels * 3 * sizeof(unsigned char));
+
+    for (int y = 0; y < h; y++) {
+
+        for (int x = 0; x < w; x++) {
+            int pixel_index = y * w + x;
+            int rgb_index = pixel_index * 3;
+
+            recovered[rgb_index] = (unsigned char)((short)newImg[rgb_index] + out_err -> (short)err_r[pixel_index]);
+            recovered[rgb_index + 1] = (unsigned char)((short)newImg[rgb_index] + out_err -> (short)err_g[pixel_index]);
+            recovered[rgb_index + 2] = (unsigned char)((short)newImg[rgb_index] + out_err -> (short)err_b[pixel_index]);
+
+        }
+    }
+
+    return recovered;
 
 }
