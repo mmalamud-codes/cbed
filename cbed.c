@@ -28,8 +28,8 @@ unsigned char *loadImage (
 }
 
 // free memory to prevent memory leak
-void freeMemory(unsigned char *img) {
-    stbi_image_free(img);
+void freeMemory(void *ptr) {
+    stbi_image_free(ptr);
 }
 
 // get RGB values
@@ -52,13 +52,6 @@ int getPixelRGB(
 
     return 0;
 }
-
-// struct to group errors
-typedef struct {
-    short *err_r;
-    short *err_b;
-    short *err_g;
-} ResidualError;
 
 // process and compare RGB values
 unsigned char *processImage(

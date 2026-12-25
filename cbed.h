@@ -8,7 +8,7 @@ unsigned char *loadImage (
     int *channels
 );
 
-void freeMemory(unsigned char *img);
+void freeMemory(void *ptr);
 
 int getPixelRGB(
     unsigned char *img,
@@ -21,10 +21,24 @@ int getPixelRGB(
     unsigned char *green
 );
 
+typedef struct {
+    short *err_r;
+    short *err_b;
+    short *err_g;
+} ResidualError;
+
 unsigned char *processImage(
     unsigned char *img,
     int *width,
-    int *height
+    int *height,
+    ResidualError *out_err
+);
+
+unsigned char *decompressImage(
+    unsigned char *newImg,
+    int *width,
+    int *height,
+    ResidualError *out_err
 );
 
 #endif

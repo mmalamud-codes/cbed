@@ -3,12 +3,6 @@
 #include "cbed.h"
 #include "stb/stb_image_write.h"
 
-typedef struct {
-    short *err_r;
-    short *err_b;
-    short *err_g;
-} ResidualError;
-
 int main() {
     int width = 0;
     int height = 0;
@@ -31,7 +25,7 @@ int main() {
         return 1;
     }
 
-    if (!stbi_image_write("compressed.png", width, height, 3, newImg, width * 3)) {
+    if (!stbi_write_png("compressed.png", width, height, 3, newImg, width * 3)) {
         fprintf(stderr, "Error: Could not write compressed.png\n");
 
         freeMemory(img);
@@ -43,14 +37,14 @@ int main() {
         return 1;
     }
     else {
-        fprintf("Saved compressed image to compressed.png\n");
+        fprintf(stderr, "Saved compressed image to compressed.png\n");
     }
 
     unsigned char *recovered = decompressImage(newImg, &width, &height, &out_err);
 
     if (recovered != NULL) {
         stbi_write_png("recovered.png", width, height, 3, recovered, width * 3);
-        free(recovered);
+        freeMemory(recovered);
     }
 
     freeMemory(img);
