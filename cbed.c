@@ -79,7 +79,7 @@ unsigned char *processImage(
         groups[i] = -1; // marks each pixel in the image unassigned
     }
 
-    // allocate memory
+    // allocate memory/create arrays inside of memory
     unsigned char *rep_r = malloc(total_pixels * sizeof(unsigned char));
     unsigned char *rep_g = malloc(total_pixels * sizeof(unsigned char));
     unsigned char *rep_b = malloc(total_pixels * sizeof(unsigned char));
@@ -211,7 +211,8 @@ unsigned char *processImage(
 
 }
 
-unsigned char decompressImage(
+// retrieve original image by adding errors  
+unsigned char *decompressImage(
     unsigned char *newImg,
     int *width,
     int *height,
@@ -229,9 +230,9 @@ unsigned char decompressImage(
             int pixel_index = y * w + x;
             int rgb_index = pixel_index * 3;
 
-            recovered[rgb_index] = (unsigned char)((short)newImg[rgb_index] + out_err -> (short)err_r[pixel_index]);
-            recovered[rgb_index + 1] = (unsigned char)((short)newImg[rgb_index] + out_err -> (short)err_g[pixel_index]);
-            recovered[rgb_index + 2] = (unsigned char)((short)newImg[rgb_index] + out_err -> (short)err_b[pixel_index]);
+            recovered[rgb_index] = (unsigned char)((short)newImg[rgb_index] + out_err -> err_r[pixel_index]);
+            recovered[rgb_index + 1] = (unsigned char)((short)newImg[rgb_index + 1] + out_err -> err_g[pixel_index]);
+            recovered[rgb_index + 2] = (unsigned char)((short)newImg[rgb_index + 2] + out_err -> err_b[pixel_index]);
 
         }
     }
